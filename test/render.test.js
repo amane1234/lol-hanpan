@@ -26,6 +26,12 @@ test('only the host or the owner gets cancel forms', () => {
   assert.ok(render(data, { token: 't', origin: 'http://x' }).includes('name="cancel"'));
 });
 
+test('a player can be moved to waiting only while it has room', () => {
+  const draw = waitLimit => render({ now, rooms: [{ ...data.rooms[0], waitLimit }] }, { token: 't', origin: 'http://x' });
+  assert.ok(draw(10).includes('name="bench"'));
+  assert.ok(!draw(0).includes('name="bench"'));
+});
+
 const page = state => render(data, { token: 't', origin: 'http://x', ...state });
 
 test('a link to a room that is gone says so', () => {

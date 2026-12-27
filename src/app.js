@@ -14,7 +14,7 @@ const HEADERS = {
   // No script-src: the page has no script and the browser is told to run none.
   'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
 };
-const DONE = { create: 'created', update: 'saved', delete: 'deleted', cancel: 'cancelled', move: 'moved' };
+const DONE = { create: 'created', update: 'saved', delete: 'deleted', cancel: 'cancelled', move: 'moved', bench: 'benched' };
 
 const hex = bytes => Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
 const randomHex = size => hex(crypto.getRandomValues(new Uint8Array(size)));
@@ -67,7 +67,7 @@ export function createApp({ store, page }) {
     if (raw.length > MAX_BODY) return refuse('요청을 읽지 못했어요.', 400);
     const values = Object.fromEntries(new URLSearchParams(raw));
     // In an entry's sheet the pressed button is named after the action and holds the entry id.
-    for (const action of ['move', 'cancel']) if (values[action]) Object.assign(values, { action, entry: values[action] });
+    for (const action of ['move', 'bench', 'cancel']) if (values[action]) Object.assign(values, { action, entry: values[action] });
     const key = deviceKey(request);
     const who = key ? await hash(key) : '';
     const body = {

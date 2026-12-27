@@ -52,6 +52,30 @@ test('move goes from waiting to playing only when a seat is free', () => {
   assert.equal(rooms[0].waiting.length, 0);
 });
 
+test('a player can step back to the end of the waiting list', () => {
+  const rooms = []; make(rooms, 'host', { waitLimit: 10 });
+  const a = join(rooms, 'a', 'alice').person.id;
+  join(rooms, 'w', 'w', 'wait');
+  assert.throws(() => act(rooms, 'bench', a, 'bob'), status(403));
+  act(rooms, 'bench', a, 'alice');
+  assert.deepEqual(rooms[0].waiting.map(p => p.nick), ['w', 'a']);
+  assert.equal(rooms[0].users.length, 1);
+  assert.throws(() => act(rooms, 'bench', a, 'alice'), status(409));
+  assert.equal(rooms[0].waiting.length, 2);
+
+  // The host keeps the room after stepping back.
+  act(rooms, 'bench', rooms[0].users[0].id, 'host');
+  assert.equal(view(rooms, 'host', now).rooms[0].host, true);
+  assert.equal(rooms[0].waiting.at(-1).crown, true);
+
+  for (const waitLimit of [0, 10]) {
+    const closed = []; make(closed, 'host', { waitLimit, capacity: 20 });
+    for (let i = 0; i < waitLimit; i++) join(closed, 'w' + i, 'w' + i, 'wait');
+    assert.throws(() => act(closed, 'bench', closed[0].users[0].id, 'host'), status(409));
+    assert.equal(closed[0].users.length, 1);
+  }
+});
+
 test('bad input and limits are rejected without changing anything', () => {
   const rooms = [];
   for (const capacity of [0, 15, 60]) assert.throws(() => make(rooms, 'h', { capacity }), status(400));

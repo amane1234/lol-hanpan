@@ -5,6 +5,7 @@ const MESSAGES = {
   joined: '참가했어요!',
   waiting: '대기 명단에 올렸어요.',
   moved: '참가로 옮겼어요!',
+  benched: '대기로 옮겼어요.',
   cancelled: '신청을 취소했어요.',
   saved: '저장했어요.',
   deleted: '방을 종료했어요.',
@@ -80,8 +81,9 @@ export function render(data, { selected, msg, error, values = {}, nick = '', tok
     const kind = 'seat' + (person.mine ? ' mine' : '');
     if (!person.mine && !room.host) return `<li><div class="${kind}">${inner}</div></li>`;
     const id = 'e' + entries.length;
-    entries.push(sheet(id, `<h2>${esc(person.nick)}</h2><p>${turn ? '대기' : '참가'} 중이에요.</p><div class="row">${turn && !full
-      ? `<button class="main" name="move" value="${person.id}">참가로 옮기기</button>` : ''}<button name="cancel" value="${person.id}">신청 취소</button></div>`));
+    entries.push(sheet(id, `<h2>${esc(person.nick)}</h2><p>${turn ? '대기' : '참가'} 중이에요.</p><div class="row">${turn
+      ? full ? '' : `<button class="main" name="move" value="${person.id}">참가로 옮기기</button>`
+      : waitFull ? '' : `<button name="bench" value="${person.id}">대기로 옮기기</button>`}<button name="cancel" value="${person.id}">신청 취소</button></div>`));
     return `<li><button type="button" class="${kind}" popovertarget="${id}">${inner}</button></li>`;
   };
 
@@ -120,7 +122,7 @@ ${waitFull ? '' : form({ action: 'join', mode: 'wait', id: room.id }, `<div clas
   }
 
   const footer = `<footer><details><summary>이용 안내</summary>
-<p>친구 대신 신청해도 돼요. 신청 취소는 신청한 기기와 방장만 할 수 있고, 방 수정과 종료는 방장만 할 수 있어요.</p>
+<p>친구 대신 신청해도 돼요. 신청 취소와 옮기기는 신청한 기기와 방장만 할 수 있고, 방 수정과 종료는 방장만 할 수 있어요.</p>
 <p>다른 사람의 신청은 새로고침하면 보여요. 내 신청은 노란색이에요. 브라우저 쿠키를 지우면 이 권한이 사라져요.</p>
 <p>방은 시작 24시간 뒤에 없어져요. 다른 사람도 명단을 볼 수 있으니 실명은 쓰지 마세요. 시간은 한국 시간 기준이에요.</p>
 <p>비공식 팬 사이트예요. 라이엇 게임즈와 관련이 없고, 로고의 권리는 라이엇 게임즈에 있어요.</p>

@@ -79,7 +79,7 @@ export function apply(rooms, body, who, now, newId) {
     Object.assign(room, next);
     return { room: room.id };
   }
-  if (body.action === 'cancel' || body.action === 'move') {
+  if (body.action === 'cancel' || body.action === 'move' || body.action === 'bench') {
     const from = [room.users, room.waiting].find(list => list.some(p => p.id === body.entry));
     need(from, '이미 취소된 신청이에요.', 404);
     const person = from.find(p => p.id === body.entry);
@@ -88,6 +88,12 @@ export function apply(rooms, body, who, now, newId) {
       need(from === room.waiting, '이미 참가 중이에요.', 409);
       need(room.users.length < room.capacity, '아직 빈자리가 없어요.', 409);
       room.users.push(person);
+    }
+    // Separate from 'move', so a form sent twice cannot send the person straight back.
+    if (body.action === 'bench') {
+      need(from === room.users, '이미 대기 중이에요.', 409);
+      need(room.waiting.length < room.waitLimit, '대기가 마감됐어요.', 409);
+      room.waiting.push(person);
     }
     from.splice(from.indexOf(person), 1);
     return { room: room.id };

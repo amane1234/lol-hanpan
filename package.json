@@ -2,6 +2,7 @@
   "name": "lol-hanpan",
   "private": true,
   "type": "module",
-  "scripts": { "dev": "wrangler dev", "test": "node --test", "deploy": "wrangler deploy" },
+  "engines": { "node": ">=24.2" },
+  "scripts": { "dev": "wrangler dev", "start": "node src/server.js", "test": "node --test", "deploy": "wrangler deploy" },
   "devDependencies": { "wrangler": "^4.177.0" }
 }

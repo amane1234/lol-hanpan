@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>롤 한판 · 내전 대기실</title>
+<meta name="description" content="내전 일정을 보고 참가하거나 대기해요.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-30 -12 129 129'%3E%3Crect x='-30' y='-12' width='129' height='129' rx='24' fill='%23091428'/%3E%3Cpath fill='%23c79b3b' d='M5.2 93.6V11L0 .2h27.6V84H69l-5.8 20.4H0z'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#fff3df;--card:#fffdf8;--ink:#33231c;--muted:#75625a;--line:#4a2f22;--main:#c93d2b;--on-main:#fff;--soft:#f7e8cf;--mine:#ffe7a3;--rim:#c8aa6e;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#161a2b;--card:#232941;--ink:#f8f1e4;--muted:#b9b6cc;--line:#8b91bd;--main:#ffb454;--on-main:#2a1a08;--soft:#303754;--mine:#5a4a1e;--rim:#785a28}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 1rem/1.45 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:720px;margin:0 auto;padding:12px 14px 32px}
+h1,h2,h3,p,ol{margin:0;padding:0}ol{list-style:none}
+h1{font-size:1.4rem;margin-right:auto}h2{font-size:1.5rem;margin:8px 0 2px}h3{font-size:1.05rem}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-weight:700;text-decoration:none;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.main{background:var(--main);color:var(--on-main)}
+header{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+header h1,header button{white-space:nowrap}
+.logo{width:92px;height:35px;flex:none}
+nav{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px}
+nav a{flex:none;display:block;max-width:70%;text-align:left;line-height:1.25}
+nav small{display:block;font-weight:500}
+nav [aria-current]{background:var(--mine)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px}
+.facts{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;color:var(--muted);font-size:.92rem}
+.badge{background:var(--soft);color:var(--ink);border-radius:8px;padding:2px 9px;font-weight:800}
+.count{font-weight:800;margin-bottom:12px}
+.basket{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:10px;border:6px solid var(--rim);border-radius:22px;background:var(--soft)}
+@media(min-width:560px){.basket{grid-template-columns:repeat(5,minmax(0,1fr))}.basket .seat{flex-direction:column;justify-content:center;text-align:center}}
+.seat{display:flex;justify-content:flex-start;align-items:center;gap:6px;width:100%;height:100%;min-height:44px;padding:5px 7px;margin:0;border:1.5px solid var(--line);border-radius:12px;background:var(--card);text-align:left;line-height:1.2;font-size:.93rem;font-weight:700}
+.seat svg{width:20px;height:29px;flex:none;fill:#c79b3b}
+.seat span{min-width:0}
+.seat small{display:block;color:var(--muted);font-size:.72rem}
+.seat.mine{background:var(--mine)}
+.seat.empty{border-style:dashed;color:var(--muted);font-weight:500;cursor:pointer}
+.empty svg{fill:none;stroke:currentColor;stroke-width:5;stroke-dasharray:10 8}
+.row,.quick,.waithead{display:flex;gap:8px}
+.row{margin-top:12px}
+.row>*{flex:1}
+input:not([type=checkbox],[type=hidden]),select,textarea{display:block;width:100%;min-width:0;margin-top:5px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);font-weight:500;min-height:46px}
+.waithead{align-items:center;margin-bottom:10px}
+.waithead svg{width:36px;height:32px}
+.waithead b{margin-left:auto}
+.queue{display:grid;gap:6px}
+.quick{margin-top:10px}
+.quick input{flex:1;margin:0}
+.quick button{flex:none}
+.empty-card{text-align:center;padding:36px 16px}
+.empty-card svg{width:220px;height:84px}
+.notice{background:#ffe08a;color:#33231c;border-radius:12px;padding:8px 12px;margin-bottom:10px;font-weight:700}
+.sheet{width:min(400px,100% - 28px);max-height:90vh;overflow:auto;padding:18px;border:2px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink)}
+.sheet:not([popover]){width:auto;max-height:none;margin-bottom:14px}
+.sheet:not([popover]) .close{display:none}
+.sheet::backdrop{background:#0009}
+.sheet>button{width:100%;margin-top:8px}
+label{display:block;font-weight:700;margin-top:12px}
+.check{display:flex;gap:8px;align-items:center;min-height:44px}
+.check input{width:22px;height:22px}
+details{margin-bottom:10px}
+.row+details{margin-top:10px}
+summary{min-height:44px;padding-top:10px;cursor:pointer;text-align:center;font-weight:700}
+footer{color:var(--muted);font-size:.88rem}
+@media(max-width:360px){h1{font-size:1.05rem}.logo{width:66px;height:26px}header{gap:6px}header button{padding:8px 10px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="lol" viewBox="0 0 600 229.42"><g fill="#c79b3b"><path d="m566.8 164.82c-10.2-2.6-19-4.8-19-13.2 0-6.6 5-10.8 13-10.8 7.4-0.4 14.2 4.6 15.6 12l20-9.6c-5.4-13.2-18.4-21.2-35-21.2-21.6 0-36.6 13.2-36.6 32 0 23 16.6 27.4 31.4 31.2 10.4 2.6 19.2 5 19.2 13.6 0 7.2-5.8 11.8-14.6 11.8s-16.2-4.8-18.2-12l-20 9.6c5.6 13.2 19.8 21.2 37.4 21.2 23.4 0 38.4-13 38.4-33.4 0-23.2-17.6-27.6-31.6-31.2z"/><path d="m600 29.019v10.6h-17v10h14.8l-2.8 10.2h-12v15.8h-11.6v-46.6z"/><path d="m542.2 39.819c7.2 0 13 5.8 13 13s-5.8 13-13 13-13-5.8-13-13 5.8-13 13-13zm0 37.2c13.4 0 24.2-11 24.2-24.4s-11-24.2-24.4-24.2-24.2 11-24.2 24.2c0 13.6 11 24.6 24.4 24.4z"/><path d="m329 226.42h21.6v-68.2l49 68.2h22.6v-103.8h-21.8v69.2l-48.4-69.2h-28l5 10.2z"/><path d="m495.4 186.82c-3 7.4-9 13.2-16.2 16.4-3.8 1.6-7.8 2.4-12 2.4h-12.4v-62h12.4c4.2 0 8.2 0.8 12 2.4 7.4 3 13.2 9 16.2 16.4 3.2 8 3.2 16.6 0 24.4zm-7.2-60c-6.6-2.6-13.6-4-20.6-4.4h-35.4v103.8h35.4c14 0 27.4-5.2 37.6-14.8 4.8-4.6 8.8-10.2 11.4-16.4 8.6-19.6 4-42.4-11.4-57.2-5-4.6-10.6-8.4-17-11z"/><path d="m138.4 226.42h-61.8v-103.8h61.8v20.2h-39.2v21h35.8l-5.4 19.6h-30.4v22.8l39.2 0.2z"/><path d="m279.6 142.82h39.2v-20.2h-61.6v103.8h61.6v-20l-39.2-0.2v-22.8h30.4l5.4-19.6h-35.8z"/><path d="m358 82.019c-2-5.8-3-11.8-2.8-17.8l0.40002-64h22.4l-0.1999 63c0 7 1.6 12.6 4.8 16.6 7.6 8 20.4 8.2 28.2 0.4l0.4-0.4c3.4-4 5-9.6 5-16.6l0.2001-63.2h22.8l-0.40002 64.6c0 6-0.79999 12-2.8 17.8-1.8 5-4.8 9.6-8.4 13.6-3.8 3.8-8.2 6.8-13.2 8.6-11.4 4-23.8 4-35.2-0.2001-5-2-9.4-4.8-13-8.8-3.6-3.8-6.4-8.4-8.2-13.6z"/><path d="m245.6 74.019c-2.8-6.6-4.2-13.8-4.2-20.8 0-7.2 1.6-14.2 4.4-20.8 2.8-6.4 6.8-12.2 11.8-17 5-5 11-8.8 17.4-11.4 6.6-2.8 13.8-4.2 21.2-4 9.8-0.20011 19.6 2.4 28.2 7.2 8 4.6 14.6 11.4 18.8 19.8l-20.4 9.6c-2.4-4.8-6.2-8.8-10.8-11.6-4.8-2.8-10.4-4-16-4-4.2 0-8.6 0.80001-12.4 2.4-3.8 1.6-7.2 4-10 7-3 3-5.2 6.6-6.8 10.4-3.4 8.2-3.4 17.2-0.2 25.4 3 7.8 9.2 14.2 16.8 17.6 4 1.8 8.2 2.8 12.6 2.6 6.4 0.2001 12.8-1.8 18-5.4 4.8-3.4 8.2-8.6 9.6-14.4h-37l9.2-18.8h51.6c0.2001 4 0 12.6-0.2001 14.4-0.6 4.8-1.8 9.6-3.6 14.2-5 12.4-14.8 22-27.2 27-20.4 8.2-43.6 3.4-59.2-12.2-5-5-8.8-10.8-11.6-17.2z"/><path d="m5.2 93.619v-82.6l-5.2-10.8h27.6v83.8h41.4l-5.8 20.4h-63.2z"/><path d="m5.2 215.62v-82.6l-5.2-10.8h27.6v83.8h41.4l-5.8 20.4h-63.2z"/><path d="m138.4 104.42h-61.8v-103.8h61.8v20.2h-39.2v21h35.8l-5.4 19.6h-30.4v22.6l39.2 0.2001z"/><path d="m510.8 104.42h-61.6v-103.8h61.8v20.2h-39.2v21h35.8l-5.4 19.6h-30.4v22.6l39.2 0.2001v20.2z"/><path d="m197.6 29.419 13 35h-26.6zm-29 75 7.8-20.2h41.6l8 20.2h23.4l-41.8-104.2h-32l6.8 13.6-36.8 90.6z"/><path d="m185.2 228.02c3.8 0.8 7.6 1.2 11.6 1.2 7 0.2 14-1.2 20.6-3.8 12.4-5 22.2-14.6 27.2-27 1.8-4.6 3-9.4 3.6-14.2 0.4-4.8 0.4-9.6 0.2-14.6h-51.6v0.2l-9.2 18.8h36.8c-1.4 5.8-4.8 11-9.6 14.4-5.2 3.8-11.4 5.6-17.8 5.4-2 0-3.8-0.2-5.8-0.6l-4.6-1.2c-0.8-0.19999-1.4-0.6-2.2-0.8-7.6-3.4-13.8-9.6-16.8-17.6-3.2-8.2-3.2-17.4 0.19999-25.6 1.6-3.8 4-7.4 6.8-10.4s6.4-5.2 10.2-6.8c4-1.6 8.2-2.4 12.4-2.4 5.6-0.2 11.2 1.2 16 4 4.6 2.8 8.4 6.8 10.8 11.6l20.4-9.6c-4.2-8.4-10.6-15.2-18.8-19.8-8.6-4.8-18.2-7.2-28.2-7.2-14.4-0.2-28.2 5.4-38.6 15.6-5 4.8-9 10.6-11.8 17-5.8 13.2-5.8 28.4-0.2 41.6 2.8 6.4 6.6 12.2 11.4 17.2 4.4 4.4 9.6 8 15.2 10.8 3.9333 1.7718 7.8667 3.2094 11.8 3.8z"/></g></symbol>
+<symbol id="l" viewBox="-3 -3 75 111"><path d="M5.2 93.6V11L0 .2h27.6V84H69l-5.8 20.4H0z"/></symbol>
+<symbol id="pot" viewBox="0 0 48 40"><path d="M13 13q11-5 22 0c4 5 5 15 2 22q-13 4-26 0c-3-7-2-17 2-22z" fill="#8fd3c3" stroke="#4a2f22" stroke-width="2.400"/><path d="M36 19q8-2 10-9M12 18C2 18 2 31 12 31M19 9q5-6 10 0" fill="none" stroke="#4a2f22" stroke-width="2.600" stroke-linecap="round"/><path d="M18 23q2-3 4 0M27 23q2-3 4 0M22 29q2 2 5 0" fill="none" stroke="#4a2f22" stroke-width="1.800" stroke-linecap="round"/></symbol>
+</svg>
+<main>
+__BODY__
+</main>
+</body>
+</html>

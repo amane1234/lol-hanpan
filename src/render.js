@@ -27,7 +27,8 @@ function remaining(ms, now) {
   return (d ? d + '일 ' + h + '시간' : h ? h + '시간 ' + m + '분' : m + '분') + ' 뒤 시작';
 }
 
-const form = (fields, body) => `<form method="post" action="/api">${Object.entries(fields).map(([k, v]) =>
+// The address posted to is the one that stays in the bar, so it names the room.
+const form = (fields, body) => `<form method="post" action="${fields.id ? '/?room=' + esc(fields.id) : '/'}">${Object.entries(fields).map(([k, v]) =>
   `<input type="hidden" name="${k}" value="${esc(v)}">`).join('')}${body}</form>`;
 const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
 const notice = (text, role = 'status') => `<p class="notice" role="${role}">${text}</p>`;

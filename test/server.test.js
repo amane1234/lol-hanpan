@@ -29,6 +29,16 @@ test('a room made through the CDN is stored and survives a restart', async t => 
   const made = await post(base, room);
   assert.equal(made.status, 303);
   assert.match(made.headers.get('set-cookie'), /^n=.*; Secure$/);
+
+  const id = /room=(\w+)/.exec(made.headers.get('location'))[1];
+  const join = new URLSearchParams({ action: 'join', id, nick: '둘째', mode: 'play' });
+  for (let i = 0; i < 2; i++) {
+    const joined = await post(base, join);
+    assert.equal(joined.status, 200);
+    assert.match(joined.headers.get('set-cookie'), /^n=%.*; Secure$/);
+    const html = await joined.text();
+    assert.ok(html.includes('참가했어요!') && html.includes('2 / 10명') && html.includes('value="둘째"'));
+  }
   server.close();
 
   ({ server, base } = await run(dir));

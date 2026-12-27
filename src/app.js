@@ -4,7 +4,7 @@ import { apply, view, prune, Fail } from './rules.js';
 
 export const MAX_BODY = 2000;
 // Anything else (bots, /robots.txt) is refused before it reaches the stored rooms.
-export const isRoute = (method, pathname) => ['GET /', 'HEAD /', 'POST /api'].includes(method + ' ' + pathname);
+export const isRoute = (method, pathname) => ['GET /', 'HEAD /', 'POST /', 'POST /api'].includes(method + ' ' + pathname);
 
 const HEADERS = {
   'Content-Type': 'text/html; charset=utf-8',
@@ -53,7 +53,7 @@ export function createApp({ store, page }) {
     const who = await hash(key);
     const now = Date.now();
     store.rooms = prune(store.rooms, now);
-    const body = render(view(store.rooms, who, now), { ...state, nick: lastNick(request), token: newId(), origin: url.origin });
+    const body = render(view(store.rooms, who, now), { ...state, nick: state.nick ?? lastNick(request), token: newId(), origin: url.origin });
     return new Response(page.replace('__BODY__', () => body), { status, headers });
   }
 
@@ -86,12 +86,15 @@ export function createApp({ store, page }) {
       return refuse(e.message, e.status, { values, selected: values.id });
     }
     await store.save();
-    // Redirect, so reloading the result does not send the form again.
     const msg = DONE[values.action] ?? (values.mode === 'wait' ? 'waiting' : 'joined');
-    const headers = new Headers({ Location: `/?${result.room ? 'room=' + result.room + '&' : ''}msg=${msg}` });
+    // Answer with the new page to save a round trip. create and delete change the address, so they still redirect.
+    // shortcut: reloading a 200 result asks to send the form again; go back to redirecting if that bites.
+    const response = values.action === 'create' || values.action === 'delete'
+      ? new Response(null, { status: 303, headers: { Location: `/?${result.room ? 'room=' + result.room + '&' : ''}msg=${msg}` } })
+      : await show(request, url, { selected: result.room, msg, nick: result.person?.nick });
     // Remember the name as it was stored (trimmed and checked), to fill it in next time.
-    if (result.person) headers.set('Set-Cookie', setCookie(url, 'n', encodeURIComponent(result.person.nick)));
-    return new Response(null, { status: 303, headers });
+    if (result.person) response.headers.append('Set-Cookie', setCookie(url, 'n', encodeURIComponent(result.person.nick)));
+    return response;
   }
 
   return function handle(request, ip) {

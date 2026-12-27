@@ -5,8 +5,8 @@ import { createApp, isRoute } from './app.js';
 export default {
   fetch(request, env) {
     if (!isRoute(request.method, new URL(request.url).pathname)) return new Response('Not found', { status: 404 });
-    // The hint only counts when the object is first created; it cannot move afterwards.
-    return env.LOBBY.get(env.LOBBY.idFromName('lobby'), { locationHint: 'apac-ne' }).fetch(request);
+    // Near where Korean visitors enter Cloudflare (LAX). The hint only counts when the object is first created.
+    return env.LOBBY.get(env.LOBBY.idFromName('lobby-wnam'), { locationHint: 'wnam' }).fetch(request);
   },
 };
 
@@ -16,9 +16,20 @@ export class Lobby extends DurableObject {
     super(ctx, env);
     const store = { rooms: [], save: () => ctx.storage.put('state', { rooms: store.rooms }) };
     ctx.blockConcurrencyWhile(async () => {
-      store.rooms = (await ctx.storage.get('state'))?.rooms ?? [];
+      let state = await ctx.storage.get('state');
+      // First start of the moved object: copy the rooms from the old one. A failure throws, so it is retried.
+      const old = env.LOBBY.idFromName('lobby');
+      if (!state && !ctx.id.equals(old)) {
+        state = (await env.LOBBY.get(old).read()) ?? { rooms: [] };
+        await ctx.storage.put('state', state);
+      }
+      store.rooms = state?.rooms ?? [];
     });
     this.handle = createApp({ store, page });
+  }
+
+  read() {
+    return this.ctx.storage.get('state');
   }
 
   fetch(request) {

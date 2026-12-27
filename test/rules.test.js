@@ -78,8 +78,8 @@ test('a player can step back to the end of the waiting list', () => {
 
 test('bad input and limits are rejected without changing anything', () => {
   const rooms = [];
-  for (const capacity of [0, 15, 60]) assert.throws(() => make(rooms, 'h', { capacity }), status(400));
-  for (const waitLimit of [5, 60, undefined]) assert.throws(() => make(rooms, 'h', { waitLimit }), status(400));
+  for (const capacity of [0, 15, 40]) assert.throws(() => make(rooms, 'h', { capacity }), status(400));
+  for (const waitLimit of [5, 40, undefined]) assert.throws(() => make(rooms, 'h', { waitLimit }), status(400));
   assert.throws(() => make(rooms, 'h', { start: now - DAY }), status(400));
   assert.throws(() => make(rooms, 'h', { nick: '' }), status(400));
   assert.throws(() => make(rooms, ''), status(401));
@@ -111,7 +111,7 @@ test('the waiting limit is a room setting', () => {
   const closed = []; make(closed, 'host', { waitLimit: 0 });
   assert.throws(() => join(closed, 'w', 'w', 'wait'), status(409));
 
-  const rooms = []; make(rooms, 'host', { capacity: 50, waitLimit: 20 });
+  const rooms = []; make(rooms, 'host', { capacity: 30, waitLimit: 20 });
   for (let i = 0; i < 20; i++) join(rooms, 'w' + i, 'w' + i, 'wait');
   assert.throws(() => join(rooms, 'more', 'x', 'wait'), status(409));
   const { id: roomId, title, start, capacity } = rooms[0];

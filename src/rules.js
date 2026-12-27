@@ -1,6 +1,6 @@
 export const DAY = 864e5;
-export const SIZES = [10, 20, 30, 40, 50];
-export const WAIT_SIZES = [0, 10, 20, 30, 40, 50];
+export const SIZES = [10, 20, 30];
+export const WAIT_SIZES = [0, 10, 20, 30];
 const MAX_ROOMS = 30;
 export const MAX_OWNED = 3;
 
@@ -22,8 +22,8 @@ function details(body, now, earliest) {
   const title = text(body.title, 24, '방 이름을');
   need(Number.isSafeInteger(body.start) && body.start >= earliest && body.start <= now + 366 * DAY,
     '시작 시간을 지금 이후, 1년 안으로 골라 주세요.');
-  need(SIZES.includes(body.capacity), '정원은 10명 단위로 50명까지 골라 주세요.');
-  need(WAIT_SIZES.includes(body.waitLimit), '대기 인원은 10명 단위로 50명까지 골라 주세요.');
+  need(SIZES.includes(body.capacity), '정원은 10명 단위로 30명까지 골라 주세요.');
+  need(WAIT_SIZES.includes(body.waitLimit), '대기 인원은 10명 단위로 30명까지 골라 주세요.');
   return { title, start: body.start, capacity: body.capacity, waitLimit: body.waitLimit };
 }
 

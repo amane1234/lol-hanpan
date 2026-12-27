@@ -102,7 +102,7 @@ export function render(data, { selected, msg, error, values = {}, nick = '', tok
       ? `<button name="mode" value="wait"${waitFull ? ' disabled' : ''}>${waitFull ? '대기 마감' : '대기하기'}</button>` : ''}</div>`) + '</section>';
 
   const waitList = waitLimit ? `<section class="card" aria-labelledby="waittitle">
-<div class="waithead">${icon('pot')}<h3 id="waittitle">대기 명단</h3><b>${waiting.length} / ${waitLimit}명</b></div>
+<div class="waithead"><h3 id="waittitle">대기 명단</h3><b>${waiting.length} / ${waitLimit}명</b></div>
 ${waiting.length ? `<ol class="queue">${waiting.map((p, i) => seat(p, i + 1)).join('')}</ol>` : '<p>대기자가 없어요.</p>'}
 ${waitFull ? '' : form({ action: 'join', mode: 'wait', id: room.id }, `<div class="quick">${nickInput(typedNick ?? '')}<button>대기 추가</button></div>`)}</section>` : '';
 
